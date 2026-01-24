@@ -2,8 +2,7 @@
 
 import { useState, useEffect, startTransition } from "react";
 import type { Snapshot } from "./types";
-
-const STORAGE_KEY = "checklist-data";
+import { supabase } from "../../lib/supabase";
 
 const DEFAULT_TITLE = "ポケモンカード購入チェック";
 const DEFAULT_HEADERS = [
@@ -29,23 +28,59 @@ type SavedData = {
   rows: string[][];
 };
 
-function loadFromStorage(): SavedData | null {
-  if (typeof window === "undefined") return null;
+// デフォルトのチェックリストID（将来的にはユーザーごとに変更可能）
+const CHECKLIST_ID = "default";
+
+async function loadFromSupabase(): Promise<SavedData | null> {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return null;
-    return JSON.parse(stored) as SavedData;
-  } catch {
+    const { data, error } = await supabase
+      .from("checklists")
+      .select("title, headers, rows")
+      .eq("id", CHECKLIST_ID)
+      .single();
+
+    if (error) {
+      // レコードが存在しない場合はnullを返す
+      if (error.code === "PGRST116") {
+        return null;
+      }
+      console.error("Error loading from Supabase:", error);
+      return null;
+    }
+
+    return {
+      title: data.title || DEFAULT_TITLE,
+      headers: data.headers || DEFAULT_HEADERS,
+      rows: data.rows || DEFAULT_ROWS,
+    };
+  } catch (error) {
+    console.error("Error loading from Supabase:", error);
     return null;
   }
 }
 
-function saveToStorage(data: SavedData) {
-  if (typeof window === "undefined") return;
+async function saveToSupabase(data: SavedData): Promise<void> {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // localStorageへの保存に失敗した場合は無視
+    const { error } = await supabase
+      .from("checklists")
+      .upsert(
+        {
+          id: CHECKLIST_ID,
+          title: data.title,
+          headers: data.headers,
+          rows: data.rows,
+          updated_at: new Date().toISOString(),
+        },
+        {
+          onConflict: "id",
+        },
+      );
+
+    if (error) {
+      console.error("Error saving to Supabase:", error);
+    }
+  } catch (error) {
+    console.error("Error saving to Supabase:", error);
   }
 }
 
@@ -65,22 +100,25 @@ export function useChecklist() {
 
   /* ---------- データの読み込み（クライアント側のみ、初回マウント時） ---------- */
   useEffect(() => {
-    const savedData = loadFromStorage();
-    // startTransitionでラップして、優先度の低い更新として扱う（警告を回避）
-    startTransition(() => {
-      if (savedData) {
-        setTitle(savedData.title);
-        setHeaders(savedData.headers);
-        setRows(savedData.rows);
-      }
-      setIsHydrated(true);
-    });
+    const loadData = async () => {
+      const savedData = await loadFromSupabase();
+      // startTransitionでラップして、優先度の低い更新として扱う（警告を回避）
+      startTransition(() => {
+        if (savedData) {
+          setTitle(savedData.title);
+          setHeaders(savedData.headers);
+          setRows(savedData.rows);
+        }
+        setIsHydrated(true);
+      });
+    };
+    loadData();
   }, []);
 
   /* ---------- データの永続化（Hydration完了後のみ） ---------- */
   useEffect(() => {
     if (isHydrated) {
-      saveToStorage({ title, headers, rows });
+      saveToSupabase({ title, headers, rows });
     }
   }, [title, headers, rows, isHydrated]);
 

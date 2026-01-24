@@ -1,5 +1,55 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabaseセットアップ
+
+このアプリはSupabaseを使用してデータを保存します。
+
+### 1. Supabaseパッケージのインストール
+
+```bash
+npm install @supabase/supabase-js
+```
+
+### 2. Supabaseプロジェクトの作成
+
+1. [Supabase](https://app.supabase.com)にアクセスしてアカウントを作成
+2. 新しいプロジェクトを作成
+3. **APIキーの取得方法**:
+   - プロジェクトのダッシュボードで、左側のメニューから **Settings**（歯車アイコン）をクリック
+   - **API** を選択
+   - 以下の2つの値をコピー：
+     - **Project URL**: `NEXT_PUBLIC_SUPABASE_URL`に使用
+     - **anon public key**: `NEXT_PUBLIC_SUPABASE_ANON_KEY`に使用
+       - 「anon」または「public」と表示されているキーを使用してください
+       - 「service_role」キーは使用しないでください（セキュリティ上の理由）
+
+### 3. 環境変数の設定
+
+プロジェクトルートに`.env.local`ファイルを作成し、以下を設定：
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 4. データベーススキーマの作成
+
+SupabaseダッシュボードでSQLを実行してテーブルを作成します：
+
+1. Supabaseダッシュボードで、左側のメニューから **SQL Editor** をクリック
+2. **New query** をクリックして新しいクエリを作成
+3. `supabase-schema.sql`ファイルの内容をすべてコピーして貼り付け
+4. **Run** ボタン（または `Cmd/Ctrl + Enter`）をクリックして実行
+5. 成功メッセージが表示されれば完了です
+
+**実行される内容：**
+- `checklists`テーブルの作成
+- Row Level Security (RLS) の有効化
+- すべてのユーザーが読み書きできるポリシーの設定
+- `updated_at`を自動更新するトリガーの作成
+
+これで、チェックリストのデータがSupabaseに保存されるようになります。
+
 ## Getting Started
 
 First, run the development server:
