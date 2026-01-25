@@ -7,14 +7,14 @@ import {
   useState,
   ReactNode,
 } from "react";
+import type { AuthUser } from "@/lib/auth";
 import {
-  AuthUser,
-  signIn as authSignIn,
-  signUp as authSignUp,
-  signOut as authSignOut,
   getCurrentUser,
   onAuthStateChange,
-} from "../lib/auth";
+  signIn,
+  signUp,
+  signOut,
+} from "@/lib/auth";
 
 type AuthContextType = {
   user: AuthUser;
@@ -31,34 +31,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // 初期ユーザーを取得
     getCurrentUser().then((user) => {
       setUser(user);
       setLoading(false);
     });
 
-    // 認証状態の変更を購読
     const unsubscribe = onAuthStateChange((user) => {
       setUser(user);
       setLoading(false);
     });
 
-    return () => {
-      unsubscribe();
-    };
+    return unsubscribe;
   }, []);
-
-  const signIn = async (email: string, password: string) => {
-    await authSignIn(email, password);
-  };
-
-  const signUp = async (email: string, password: string) => {
-    await authSignUp(email, password);
-  };
-
-  const signOut = async () => {
-    await authSignOut();
-  };
 
   return (
     <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
@@ -68,9 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used within AuthProvider");
   }
-  return context;
+  return ctx;
 }

@@ -30,6 +30,7 @@ export function useChecklist(checklistId: string, userId: string | null) {
   /* ---------- データの読み込み ---------- */
   useEffect(() => {
     if (!userId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
       return;
     }

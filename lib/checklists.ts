@@ -1,5 +1,4 @@
-import { supabase } from "./supabase";
-
+import { supabase } from "./supabaseClient";
 export type Checklist = {
   id: string;
   user_id: string;
@@ -61,12 +60,14 @@ export async function getChecklist(
 export async function createChecklist(userId: string): Promise<Checklist> {
   const { data, error } = await supabase
     .from("checklists")
-    .insert({
-      user_id: userId,
-      title: "新しいチェックリスト",
-      headers: ["項目", "詳細"],
-      rows: [["", ""]],
-    })
+    .insert([
+      {
+        user_id: userId,
+        title: "新しいチェックリスト",
+        headers: ["項目", "詳細"],
+        rows: [["", ""]],
+      },
+    ])
     .select()
     .single();
 
