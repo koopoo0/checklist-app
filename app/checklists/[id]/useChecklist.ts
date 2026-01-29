@@ -5,8 +5,15 @@ import type { Snapshot } from "../../checklist/types";
 import { getChecklist, updateChecklist } from "../../../lib/checklists";
 
 const DEFAULT_TITLE = "新しいチェックリスト";
-const DEFAULT_HEADERS = ["項目", "詳細"];
-const DEFAULT_ROWS = [["", ""]];
+const DEFAULT_HEADERS = ["名前", "項目1", "項目2", "項目3", "チェック"];
+const DEFAULT_ROWS = [
+  ["", "", "", "", ""],
+  ["", "", "", "", ""],
+  ["", "", "", "", ""],
+  ["", "", "", "", ""],
+  ["", "", "", "", ""],
+  ["", "", "", "", ""],
+];
 
 export function useChecklist(checklistId: string, userId: string | null) {
   const cellWidth = "w-30";

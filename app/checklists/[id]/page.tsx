@@ -68,12 +68,14 @@ export default function ChecklistPage() {
   return (
     <div className="p-8 h-screen overflow-auto">
       {/* 戻るボタン */}
-      <button
-        onClick={() => router.push("/checklists")}
-        className="mb-4 text-blue-600 hover:text-blue-800"
-      >
-        ← チェックリスト一覧に戻る
-      </button>
+      <div className="mt-10 mb-10">
+        <button
+          onClick={() => router.push("/checklists")}
+          className="text-blue-600 hover:text-blue-800"
+        >
+          ← チェックリスト一覧に戻る
+        </button>
+      </div>
 
       <TitleInput title={title} setTitle={setTitle} />
 

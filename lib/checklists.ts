@@ -64,8 +64,15 @@ export async function createChecklist(userId: string): Promise<Checklist> {
       {
         user_id: userId,
         title: "新しいチェックリスト",
-        headers: ["項目", "詳細"],
-        rows: [["", ""]],
+        headers: ["名前", "項目1", "項目2", "項目3", "チェック"],
+        rows: [
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+        ],
       },
     ])
     .select()
